@@ -1,17 +1,17 @@
 ---
+import MainLayout from '../layouts/MainLayout.astro';
+import Contador from '../components/Contador.svelte';
+---	
 
----
+<MainLayout title="Panel de Control">
+	
+	<section class="text-center mb-12">
+		<h1 class="text-4xl font-extrabold text-white mb-2">Mi Inicio de Práctica</h1>
+		<p class="text-zinc-400">Gestionando islas de Svelte con arquitectura de Layouts.</p>
+	</section>
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+	<div class="grid place-items-center">
+		<Contador client:load titulo="Métrica de Entrenamiento" inicial={5} />
+	</div>
+
+</MainLayout>

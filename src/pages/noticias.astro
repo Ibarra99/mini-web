@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/MainLayout.astro';
+import { client } from '../lib/sanity.client';
+import NoticiasCard from '../components/NoticiasCard.svelte';
+
+const noticias = await client.fetch(`*[_type == "noticia"] | order(fecha desc) {
+  titulo,
+  "slug": slug.current,
+  fecha,
+  "imageUrl": imagenPrincipal.asset->url
+}`);
+---
+
+<Layout title="Noticias | Tico Radio">
+  <main class="max-w-6xl mx-auto px-6 py-10">
+    <h1 class="text-3xl font-bold text-white mb-10">
+      Noticias
+    </h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {noticias.map((item: any) => (  
+    <NoticiasCard 
+    client:load 
+    titulo={item.titulo} 
+    fecha={item.fecha} 
+    imagen={item.imageUrl} 
+    slug={item.slug}
+    />
+    ))}
+    </div>
+  </main>
+</Layout>
