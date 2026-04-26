@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/MainLayout.astro';
+import { client } from '../../lib/sanity.client';
+
+export async function getStaticPaths() {
+  const noticias = await client.fetch(`*[_type == "noticia"]{ "params": { "slug": slug.current } }`);
+  return noticias;
+}
+
+const { slug } = Astro.params;
+
+const noticia = await client.fetch(`*[_type == "noticia" && slug.current == $slug][0]{
+  titulo,
+  fecha,
+  "imageUrl": imagenPrincipal.asset->url,
+  cuerpo
+}`, { slug });
+
+if (!noticia) return Astro.redirect('/404');
+---
+
+<Layout title={noticia.titulo}>
+  <main class="max-w-3xl mx-auto px-6 py-20 text-white">
+    <article>
+      <header class="mb-8">
+        <time class="text-gray-400 font-mono text-sm">
+          {new Date(noticia.fecha).toLocaleDateString('es-ES')}
+        </time>
+        <h1 class="text-4xl font-bold mt-2 leading-tight">{noticia.titulo}</h1>
+      </header>
+
+      {noticia.imageUrl && (
+        <img 
+          src={noticia.imageUrl} 
+          alt={noticia.titulo} 
+          class="w-full rounded-xl mb-10 border border-gray-800 shadow-2xl" 
+        />
+      )}
+
+      <div class="space-y-6 text-gray-300 text-lg leading-relaxed">
+        {noticia.cuerpo?.map((block: any) => (
+          <p>{block.children?.[0]?.text}</p>
+        ))}
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-gray-800">
+        <a href="/noticias" class="text-blue-400 hover:underline">
+          ← Volver a todas las noticias
+        </a>
+      </div>
+    </article>
+  </main>
+</Layout>
